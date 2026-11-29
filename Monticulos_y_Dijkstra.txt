@@ -1,0 +1,81 @@
+APLICACIÓN DE LOS MONTÍCULOS AL ALGORITMO DE DIJKSTRA
+Manuel Jiménez Benavides - Estructuras de Datos (SOFT-10), CENFOTEC, C3-2026
+
+
+1. ¿Qué resuelve el algoritmo de Dijkstra?
+
+El algoritmo de Dijkstra encuentra el camino más corto desde un nodo de origen hasta
+todos los demás nodos de un grafo cuyas aristas tienen pesos positivos (por ejemplo,
+distancias entre ciudades, tiempos de viaje o costos de enviar un paquete entre dos
+computadoras de una red).
+
+La idea general es la siguiente:
+  - Al inicio, la distancia al origen es 0 y la distancia a todos los demás nodos se
+    considera infinita.
+  - En cada paso se escoge, entre los nodos que todavía no se han visitado, el que tiene
+    la menor distancia conocida. Esa distancia ya es definitiva.
+  - Desde ese nodo se revisan sus vecinos. Si pasar por él ofrece un camino más corto
+    hacia algún vecino, se actualiza la distancia de ese vecino.
+  - El proceso se repite hasta visitar todos los nodos alcanzables.
+
+
+2. ¿Dónde entra el montículo?
+
+El paso que más se repite en el algoritmo es "escoger el nodo no visitado con la menor
+distancia". Si los nodos se guardan en una lista común, cada vez hay que recorrerla
+completa para encontrar el menor, lo que se vuelve lento en grafos grandes.
+
+Un montículo mínimo resuelve justamente ese problema, porque siempre mantiene en la cima
+el elemento con la clave más pequeña. En Dijkstra se utiliza como una cola de prioridad:
+  - Cada elemento del montículo es un par (distancia, nodo), donde la distancia funciona
+    como la clave.
+  - Para obtener el siguiente nodo a visitar se usa eliminarMin(), que devuelve el nodo
+    más cercano y reorganiza el montículo con downHeapify().
+  - Cuando se encuentra un camino más corto hacia un vecino, se inserta el par
+    (nueva distancia, vecino) con insertar(), y upHeapify() lo coloca en su lugar.
+
+Como el montículo admite claves repetidas, no importa que dos nodos tengan la misma
+distancia. Además, un mismo nodo puede quedar varias veces dentro del montículo con
+distancias distintas; en ese caso, al sacarlo se ignora si ya había sido visitado con
+una distancia menor. Esta forma de trabajar es sencilla y es la que se usa con más
+frecuencia en la práctica.
+
+
+3. Ejemplo breve
+
+Suponga un grafo con los nodos A, B, C y D, donde A es el origen:
+  A -> B (peso 5),  A -> C (peso 1),  C -> B (peso 2),  B -> D (peso 1),  C -> D (peso 5)
+
+  Paso 1: el montículo contiene (0, A). Se saca A y se insertan (5, B) y (1, C).
+  Paso 2: la cima es (1, C). Se saca C; el camino A-C-B cuesta 3, que es menor que 5,
+          así que se inserta (3, B). También se inserta (6, D).
+  Paso 3: la cima es (3, B). Se saca B y se inserta (4, D), porque A-C-B-D cuesta 4.
+  Paso 4: la cima es (4, D). Se saca D; ya se visitaron todos los nodos.
+  Paso 5: en el montículo quedan (5, B) y (6, D), pero B y D ya fueron visitados con
+          distancias menores, por lo que se descartan y el algoritmo termina.
+
+  Distancias finales desde A: B = 3, C = 1, D = 4.
+
+En cada paso, el montículo entregó de inmediato el nodo más cercano, sin necesidad de
+revisar todos los nodos pendientes.
+
+
+4. Ventaja en eficiencia
+
+Con una lista simple, buscar el mínimo cuesta un recorrido completo cada vez, por lo que
+el algoritmo tarda aproximadamente O(V²), donde V es la cantidad de nodos.
+
+Con un montículo mínimo, tanto insertar como eliminar la cima cuestan O(log n), ya que
+solo se recorre la altura del árbol. Así, el algoritmo completo tarda aproximadamente
+O((V + E) log V), donde E es la cantidad de aristas. En grafos grandes y con pocas
+conexiones por nodo, como los mapas de carreteras o las redes de computadoras, esta
+diferencia es muy significativa.
+
+
+5. Conclusión
+
+El montículo mínimo es la estructura que hace práctico al algoritmo de Dijkstra, porque
+le permite obtener en todo momento el nodo más cercano de forma rápida. Por esta razón,
+se utiliza en aplicaciones como los sistemas de navegación GPS, que calculan la ruta más
+corta entre dos puntos, y los protocolos de enrutamiento de redes (por ejemplo, OSPF),
+que deciden por qué camino enviar los paquetes de datos entre computadoras.
